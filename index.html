@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+    <meta name="theme-color" content="#14062a">
+    <title>Trickshot</title>
+    <link rel="shortcut icon" href="TemplateData/favicon.ico">
+    <link rel="stylesheet" href="TemplateData/style.css">
+  </head>
+  <body>
+    <div id="page">
+      <h1>Trickshot</h1>
+      <div id="game">
+        <canvas id="unity-canvas" tabindex="-1"></canvas>
+        <div id="loading">
+          <div id="loading-title">Trickshot</div>
+          <img src="TemplateData/unity-logo-dark.png" alt="Made with Unity" width="154" height="130">
+          <div id="bar" role="progressbar" aria-label="Loading"><div id="bar-fill"></div></div>
+          <div id="credit">Made by Mansour Almousa</div>
+        </div>
+        <div id="messages"></div>
+      </div>
+      <footer>
+        <img id="unity-webgl-logo" src="TemplateData/webgl-logo.png" alt="Unity WebGL">
+        <span>Made by Mansour Almousa</span>
+        <button id="fullscreen" type="button">Fullscreen</button>
+      </footer>
+    </div>
+    <div id="rotate" role="alert">
+      <svg width="96" height="96" viewBox="0 0 96 96" fill="none" stroke="#00d5d5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="8" y="10" width="34" height="60" rx="6"/>
+        <rect x="30" y="52" width="58" height="34" rx="6" fill="#14062a"/>
+        <path d="M54 16c14 0 22 8 22 22m-8-8 8 8 8-8"/>
+      </svg>
+      Rotate your phone
+    </div>
+    <script>
+      const canvas = document.querySelector("#unity-canvas");
+      const loading = document.querySelector("#loading");
+      const messages = document.querySelector("#messages");
+
+      // iPads say they are Macs, but Macs have no touch screen.
+      const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent)
+        || (navigator.userAgent.includes("Macintosh") && navigator.maxTouchPoints > 1);
+      document.documentElement.classList.toggle("mobile", isMobile);
+
+      // Warnings disappear after five seconds, errors stay.
+      function showMessage(text, type) {
+        const line = document.createElement("div");
+        line.textContent = text;
+        line.className = type === "error" ? "error" : "warning";
+        messages.appendChild(line);
+        if (type !== "error") {
+          setTimeout(() => line.remove(), 5000);
+        }
+      }
+
+      const config = {
+        dataUrl: "Build/WebGL.data.unityweb",
+        frameworkUrl: "Build/WebGL.framework.js.unityweb",
+        codeUrl: "Build/WebGL.wasm.unityweb",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "DefaultCompany",
+        productName: "trickshot",
+        productVersion: "0.1.0",
+        // Saves best times in the browser as soon as they change.
+        autoSyncPersistentDataPath: true,
+        showBanner: showMessage,
+      };
+
+      const script = document.createElement("script");
+      script.src = "Build/WebGL.loader.js";
+      script.onerror = () => showMessage("The game could not be loaded. Please reload the page.", "error");
+      script.onload = () => {
+        createUnityInstance(canvas, config, (progress) => {
+          document.querySelector("#bar-fill").style.width = 100 * progress + "%";
+        }).then((game) => {
+          loading.hidden = true;
+          document.querySelector("#fullscreen").onclick = () => {
+            game.SetFullscreen(1);
+            canvas.focus();
+          };
+        }).catch((error) => showMessage(String(error), "error"));
+      };
+      document.body.appendChild(script);
+    </script>
+  </body>
+</html>
